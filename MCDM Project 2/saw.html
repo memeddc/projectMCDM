@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCDM - SAW</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+    <header class="bg-gray-200 fixed w-full flex items-center p-4 lg:px-10" aria-label="Global">
+        <div class="flex lg:flex-1">
+            <a href="menu.html" class="-m-1.5 p-1.5">
+                <span class="sr-only">MCDM - SAW</span>
+                <img class="h-8 w-auto" src="logo-mcdm.png" alt="logo">
+                </a>
+            <h1 class="items-center pl-4 text-lg font-bold">Decision Making Application</h1>
+        </div>
+    </header>
+
+    <div class="pt-24 px-8 w-full">
+        <h2 class="text-3xl sm:text-4xl text-center font-bold tracking-tight text-balance text-gray-900">Metode SAW</h2>
+
+        <!-- STEP 1 -->
+        <div class="mt-8 mb-14" id="step1">
+            <p class="font-semibold text-md">1. Masukkan jumlah kriteria dan jumlah alternatif</p>
+            <div class="mt-4 pl-4 flex flex-col sm:flex-row w-full gap-8">
+                <!-- Jumlah Kriteria -->
+                <div class="flex-1">
+                    <label for="jumlahKriteria" class="block mb-2 text-sm font-medium text-gray-700">Jumlah Kriteria:</label>
+                    <input type="number" id="jumlahKriteria" name="kriteria"
+                        class="block w-full rounded-lg border border-gray-300 p-2.5 text-gray-900 focus:ring-rose-500 focus:border-rose-500 disabled:bg-gray-100 disabled:text-gray-500"
+                        placeholder="Masukkan jumlah kriteria">
+                </div>
+                <!-- Jumlah Alternatif -->
+                <div class="flex-1">
+                    <label for="jumlahAlternatif" class="block mb-2 text-sm font-medium text-gray-700">Jumlah
+                        Alternatif:</label>
+                    <input type="number" id="jumlahAlternatif" name="alternatif"
+                        class="block w-full rounded-lg border border-gray-300 p-2.5 text-gray-900 focus:ring-rose-500 focus:border-rose-500 disabled:bg-gray-100 disabled:text-gray-500"
+                        placeholder="Masukkan jumlah alternatif">
+                </div>
+                <!-- Button Generate -->
+                <div class="flex-1 flex items-end sm:pt-5">
+                    <button onclick="inputDetail()"
+                        class="bg-rose-600 hover:bg-rose-500 text-white font-semibold py-2 px-6 rounded-lg shadow-md focus:outline-none disabled:bg-gray-500"
+                        id="nextStep1">
+                        Next Step
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="mt-8 mb-14 hidden" id="step2">
+            <p class="font-semibold text-md">2. Masukkan detail kriteria dan alternatif</p>
+            <div class="flex flex-col w-full">
+                <!-- Input Kriteria -->
+                <div class="mt-2 pl-4 w-full" id="inputKriteria">
+                </div>
+                <!-- Input Alternatif -->
+                <div class="mt-2 pl-4 w-full" id="inputAlternatif">
+                </div>
+                <!-- Button Next Step -->
+                <div class="mt-4 pl-4 items-end">
+                    <button onclick="createMatrix()"
+                        class="bg-rose-600 hover:bg-rose-500 text-white font-semibold py-2 px-6 rounded-lg shadow-md focus:outline-none"
+                        id="nextStep2">
+                        Next Step
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="mt-8 mb-10 hidden" id="step3">
+            <p class="font-semibold text-md">3. Masukkan nilai alternatif untuk setiap kriteria</p>
+            <div class="flex flex-col w-full">
+                <!-- Input Tabel -->
+                <div class="mt-2 pl-4 w-full" id="tabelInput">
+                </div>
+                <!-- Button Next Step -->
+                <div class="mt-4 pl-4 items-end">
+                    <button onclick="hitungSAW()"
+                        class="bg-rose-600 hover:bg-rose-500 text-white font-semibold py-2 px-6 rounded-lg shadow-md focus:outline-none"
+                        id="nextStep3">
+                        Next Step
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- STEP 4 -->
+        <div class="mt-8 mb-10 hidden" id="hasil">
+            <p class="font-semibold text-md">4. Hasil Perhitungan Metode SAW</p>
+            <div class="flex flex-col w-full">
+                <!-- Input Tabel -->
+                <div class="mt-2 pl-4 w-full" id="tabelHasil"></div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <script>
+        let kriteria = [], kriteriaType = [], bobot = [], alternatif = [];
+
+        function inputDetail() {
+            const jumlahKriteria = parseInt(document.getElementById('jumlahKriteria').value);
+            const jumlahAlternatif = parseInt(document.getElementById('jumlahAlternatif').value);
+            if (!jumlahKriteria || !jumlahAlternatif) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Oops...',
+                    text: 'Mohon isi semua kolom!',
+                })
+                return;
+            }
+
+            // Generate input kriteria
+            const kDiv = document.getElementById('inputKriteria');
+            kDiv.innerHTML = `<p class="font-medium mb-2">KRITERIA:</p>`;
+
+            for (let i = 0; i < jumlahKriteria; i++) {
+                kDiv.innerHTML += `
+                    <div class="flex flex-col sm:flex-row gap-4 mb-4 w-full">
+                        <div class="w-12 font-semibold text-gray-800 flex items-center justify-center">K${i + 1}</div>
+                        
+                        <div class="flex-1">
+                            <label for="kriteria${i}" class="block mb-2 text-sm font-medium text-gray-700">Nama:</label>
+                            <input type="text" id="kriteria${i}" class="block w-full rounded-lg border border-gray-300 p-2.5 text-gray-900 focus:ring-rose-500 focus:border-rose-500 disabled:bg-gray-100 disabled:text-gray-500" 
+                                placeholder="Masukkan nama kriteria" required>
+                        </div>
+                        <div class="flex-1">
+                            <label for="tipe${i}" class="block mb-2 text-sm font-medium text-gray-700">Tipe:</label>
+                            <select id="tipe${i}" class="block w-full rounded-lg border border-gray-300 p-2.5 text-gray-900 focus:ring-rose-500 focus:border-rose-500 disabled:bg-gray-100 disabled:text-gray-500" required>
+                            <option value="" disabled selected>Pilih tipe kriteria</option>
+                            <option value="benefit">Benefit</option>
+                            <option value="cost">Cost</option>
+                            </select>
+                        </div>
+                        <div class="flex-1">
+                            <label for="bobot${i}" class="block mb-2 text-sm font-medium text-gray-700">Bobot:</label>
+                            <input type="number" step="any" id="bobot${i}" class="block w-full rounded-lg border border-gray-300 p-2.5 text-gray-900 focus:ring-rose-500 focus:border-rose-500 disabled:bg-gray-100 disabled:text-gray-500" 
+                                placeholder="Masukkan bobot kriteria" required>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Generate input alternatif
+            const aDiv = document.getElementById('inputAlternatif');
+            aDiv.innerHTML = `<p class="font-medium mb-2">ALTERNATIF:</p>`;
+
+            for (let i = 0; i < jumlahAlternatif; i++) {
+                aDiv.innerHTML += `
+                    <div class="flex flex-row items-center gap-4 mb-4 w-full">
+                        <div class="w-12 font-semibold text-gray-800 flex items-center justify-center">A${i + 1}</div>
+                        <div class="flex-1">
+                            <label for="alternatif${i}" class="block mb-1 text-sm font-medium text-gray-700">Nama:</label>
+                            <input type="text" id="alternatif${i}" class="block w-full rounded-lg border border-gray-300 p-2.5 text-gray-900 focus:ring-rose-500 focus:border-rose-500 disabled:bg-gray-100 disabled:text-gray-500" 
+                                placeholder="Masukkan nama alternatif" required>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Tampilkan step 2
+            document.getElementById('step2').classList.remove('hidden');
+
+            // Disable input dan button di step 1
+            document.getElementById('jumlahKriteria').disabled = true;
+            document.getElementById('jumlahAlternatif').disabled = true;
+            document.getElementById('nextStep1').remove();
+        }
+
+
+        function createMatrix() {
+            kriteria = [];
+            bobot = [];
+            alternatif = [];
+            kriteriaType = [];
+            const n = parseInt(document.getElementById('jumlahKriteria').value);
+            const m = parseInt(document.getElementById('jumlahAlternatif').value);
+
+            // Save nama Kriteria
+            for (let i = 0; i < n; i++) {
+                kriteria.push(document.getElementById(`kriteria${i}`).value || `K${i + 1}`);
+                let b = parseFloat(document.getElementById(`bobot${i}`).value);
+                // Validasi cek bobot
+                if (isNaN(b) || b < 0) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Bobot tidak valid',
+                        text: 'Bobot harus berupa angka >= 0',
+                    })
+                    return;
+                }
+                bobot.push(b);
+                // Validasi cek tipe
+                const tipe = document.getElementById(`tipe${i}`).value;
+                if (tipe !== 'benefit' && tipe !== 'cost') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Tipe tidak valid',
+                        text: "Tipe kriteria harus 'Benefit' atau 'Cost'",
+                    })
+                    return;
+                };
+                kriteriaType.push(tipe);
+            }
+            const totalBobot = bobot.reduce((a, b) => a + b, 0);
+
+            // Disable semua input dan button di step 2
+            const step2Inputs = document.querySelectorAll('#step2 input, #step2 select, #step2 button');
+            step2Inputs.forEach(el => el.disabled = true);
+
+
+            // Save nama Alternatif
+            for (let i = 0; i < m; i++) {
+                alternatif.push(document.getElementById(`alternatif${i}`).value || `A${i + 1}`);
+            }
+
+            // Generate table
+            let html = `
+                <div class="overflow-x-auto mt-4">
+                    <table class="min-w-full divide-y divide-gray-300 text-sm text-left border border-gray-500 border-collapse shadow-md rounded-lg">
+                    <thead>
+                        <tr>
+                        <th class="px-4 py-2 text-center bg-rose-300">Alternatif \\ Kriteria</th>`;
+                    for (let k of kriteria) {
+                        html += `<th class="px-4 py-2 text-center bg-rose-200">${k}</th>`;
+                    }
+                    html += `
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">`;
+
+                    for (let i = 0; i < alternatif.length; i++) {
+                        html += `
+                        <tr class="bg-white hover:bg-rose-50">
+                        <td class="px-4 py-2 font-semibold text-center bg-rose-200">${alternatif[i]}</td>`;
+                        for (let j = 0; j < kriteria.length; j++) {
+                            html += `
+                        <td class="px-4 py-2 text-center">
+                            <input 
+                            type="number" step="any" min="0" 
+                            id="nilai_${i}_${j}" 
+                            class="w-24 rounded border border-gray-300 p-1 text-center focus:ring-rose-500 focus:border-rose-500 disabled:bg-gray-100 disabled:text-gray-500"
+                            required>
+                        </td>`;
+                        }
+                        html += `
+                        </tr>`;
+                    }
+
+                    html += `
+                    </tbody>
+                    </table>
+                </div>`;
+
+            document.getElementById('tabelInput').innerHTML = html;
+            document.getElementById('step3').classList.remove('hidden');
+            document.getElementById('nextStep2').remove();
+        }
+
+
+        function hitungSAW() {
+            const m = alternatif.length;
+            const n = kriteria.length;
+
+            const totalBobot = bobot.reduce((a, b) => a + b, 0);
+            const bobotNormal = bobot.map(b => b / totalBobot);
+
+            let matriks = [];
+            // Validasi matrix
+            for (let i = 0; i < m; i++) {
+                matriks[i] = [];
+                for (let j = 0; j < n; j++) {
+                    const val = parseFloat(document.getElementById(`nilai_${i}_${j}`).value);
+                    if (isNaN(val)) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Nilai tidak valid',
+                            text: 'Semua nilai harus diisi!',
+                        })
+                        return;
+                    }
+                    matriks[i][j] = val;
+                }
+            }
+
+            // Disable semua input dan button di step 3
+            const step3Elem = document.getElementById('step3');
+            const inputsAndButtons = step3Elem.querySelectorAll('input, button, select, textarea');
+            inputsAndButtons.forEach(el => el.disabled = true);
+
+
+            // Step 1a: Cari max dan min per kriteria untuk normalisasi
+            let maxPerKriteria = Array(n).fill(-Infinity);
+            let minPerKriteria = Array(n).fill(Infinity);
+            for (let j = 0; j < n; j++) {
+                for (let i = 0; i < m; i++) {
+                    if (matriks[i][j] > maxPerKriteria[j]) maxPerKriteria[j] = matriks[i][j];
+                    if (matriks[i][j] < minPerKriteria[j]) minPerKriteria[j] = matriks[i][j];
+                }
+            }
+
+            // Step 1b: Normalisasi matriks dengan mempertimbangkan tipe kriteria
+            // Jika j adalah benefit -> X / Max X
+            // Jika j adalah cost -> Min X / X
+            let normalisasi = [];
+            for (let i = 0; i < m; i++) {
+                normalisasi[i] = [];
+                for (let j = 0; j < n; j++) {
+                    if (kriteriaType[j] === "benefit") {
+                        normalisasi[i][j] = matriks[i][j] / maxPerKriteria[j];
+                    } else { // cost
+                        normalisasi[i][j] = minPerKriteria[j] / matriks[i][j];
+                    }
+                }
+            }
+
+            // Step 2: Hitung skor akhir menggunakan bobot
+            let skorAkhir = [];
+            for (let i = 0; i < m; i++) {
+                let sum = 0;
+                for (let j = 0; j < n; j++) {
+                    sum += normalisasi[i][j] * bobotNormal[j];
+                }
+
+                console.log(`Skor ${alternatif[i]}: ${sum.toFixed(4)} (detail: ${normalisasi[i].map((val, j) => `(${val.toFixed(4)}×${bobotNormal[j].toFixed(4)})`).join(" + ")})`);
+
+                skorAkhir.push({ nama: alternatif[i], skor: sum });
+            }
+
+            // Step 3: Sort ranking
+            skorAkhir.sort((a, b) => b.skor - a.skor);
+
+            // Tampilkan hasil dengan langkah-langkah perhitungan
+            let hasilHtml = `
+                <h3 class="text-xl font-semibold mb-4 text-gray-800">Langkah-langkah Perhitungan SAW:</h3>
+
+                <!-- Step 1: Decision Matrix -->
+                <div class="mb-8">
+                    <h4 class="text-lg font-medium mb-3 text-gray-700">1. Decision Matrix (Matriks Keputusan)</h4>
+                    <div class="overflow-x-auto">
+                        <table class="border-collapse border border-gray-400 w-full text-center text-sm">
+                            <tr class="bg-rose-200">
+                                <th class="border border-gray-300 px-3 py-2">Alternatif \\ Kriteria</th>`;
+
+            for (let j = 0; j < n; j++) {
+                hasilHtml += `<th class="border border-gray-300 px-3 py-2">${kriteria[j]}<br><small>(${kriteriaType[j]})</small></th>`;
+            }
+            hasilHtml += `</tr>`;
+
+            for (let i = 0; i < m; i++) {
+                hasilHtml += `<tr class="bg-white hover:bg-rose-50">
+                    <td class="border border-gray-300 px-3 py-2 font-semibold bg-rose-100">${alternatif[i]}</td>`;
+                for (let j = 0; j < n; j++) {
+                    hasilHtml += `<td class="border border-gray-300 px-3 py-2">${matriks[i][j]}</td>`;
+                }
+                hasilHtml += `</tr>`;
+            }
+            hasilHtml += `</table></div></div>
+
+                <!-- Step 2: Normalized Matrix -->
+                <div class="mb-8">
+                    <h4 class="text-lg font-medium mb-3 text-gray-700">2. Matriks Normalisasi</h4>
+                    <p class="text-sm text-gray-600 mb-3">Rumus: Benefit = X/Max(X), Cost = Min(X)/X</p>
+                    <div class="overflow-x-auto">
+                        <table class="border-collapse border border-gray-400 w-full text-center text-sm">
+                            <tr class="bg-rose-200">
+                                <th class="border border-gray-300 px-3 py-2">Alternatif \\ Kriteria</th>`;
+
+            for (let j = 0; j < n; j++) {
+                hasilHtml += `<th class="border border-gray-300 px-3 py-2">${kriteria[j]}<br><small>Max: ${maxPerKriteria[j]}, Min: ${minPerKriteria[j]}</small></th>`;
+            }
+            hasilHtml += `</tr>`;
+
+            for (let i = 0; i < m; i++) {
+                hasilHtml += `<tr class="bg-white hover:bg-rose-50">
+                    <td class="border border-gray-300 px-3 py-2 font-semibold bg-rose-100">${alternatif[i]}</td>`;
+                for (let j = 0; j < n; j++) {
+                    hasilHtml += `<td class="border border-gray-300 px-3 py-2">${normalisasi[i][j].toFixed(4)}</td>`;
+                }
+                hasilHtml += `</tr>`;
+            }
+            hasilHtml += `</table></div></div>`;
+
+            // Step 3: Weighted Normalized Matrix
+            hasilHtml += `
+                <div class="mb-8">
+                    <h4 class="text-lg font-medium mb-3 text-gray-700">3. Matriks Normalisasi Berbobot</h4>
+                    <p class="text-sm text-gray-600 mb-3">Rumus: Nilai Normalisasi × Bobot</p>
+                    <div class="overflow-x-auto">
+                        <table class="border-collapse border border-gray-400 w-full text-center text-sm">
+                            <tr class="bg-rose-200">
+                                <th class="border border-gray-300 px-3 py-2">Alternatif \\ Kriteria</th>`;
+
+            for (let j = 0; j < n; j++) {
+                hasilHtml += `<th class="border border-gray-300 px-3 py-2">${kriteria[j]}<br><small>Bobot: ${bobotNormal[j].toFixed(4)}</small></th>`;
+            }
+            hasilHtml += `</tr>`;
+
+            for (let i = 0; i < m; i++) {
+                hasilHtml += `<tr class="bg-white hover:bg-rose-50">
+                    <td class="border border-gray-300 px-3 py-2 font-semibold bg-rose-100">${alternatif[i]}</td>`;
+                for (let j = 0; j < n; j++) {
+                    let weightedValue = normalisasi[i][j] * bobotNormal[j];
+                    hasilHtml += `<td class="border border-gray-300 px-3 py-2">${weightedValue.toFixed(4)}</td>`;
+                }
+                hasilHtml += `</tr>`;
+            }
+            hasilHtml += `</table></div></div>
+
+                <!-- Step 4: Final SAW Results -->
+                <div class="mb-8">
+                    <h4 class="text-lg font-medium mb-3 text-gray-700">4. Hasil Akhir SAW (Ranking)</h4>
+                    <div class="overflow-x-auto">
+                        <table class="border-collapse border border-gray-400 w-full text-center">
+                            <tr class="bg-rose-200">
+                                <th class="border border-gray-300 px-4 py-2">Ranking</th>
+                                <th class="border border-gray-300 px-4 py-2">Alternatif</th>
+                                <th class="border border-gray-300 px-4 py-2">Skor SAW</th>
+                            </tr>`;
+
+            skorAkhir.forEach((row, idx) => {
+                hasilHtml += `
+                    <tr>
+                        <td class="border border-gray-300 px-4 py-2">${idx + 1}</td>
+                        <td class="border border-gray-300 px-4 py-2">${row.nama}</td>
+                        <td class="border border-gray-300 px-4 py-2">${row.skor.toFixed(4)}</td>
+                    </tr>`;
+            });
+
+            hasilHtml += `</table></div></div>
+
+            <!-- Kesimpulan -->
+            <div class="mt-8 p-4 bg-green-100 border border-green-300 rounded text-sm">
+                <p><span class="font-semibold">Kesimpulan: </span> Alternatif terbaik adalah <em>${skorAkhir[0].nama}</em>
+                dengan skor tertinggi sebesar ${skorAkhir[0].skor.toFixed(4)}.</p>
+            </div>`;
+
+            document.getElementById('tabelHasil').innerHTML = hasilHtml;
+            document.getElementById('hasil').classList.remove('hidden');
+            document.getElementById('nextStep3').remove();
+        }
+
+
+
+
+    </script>
+</body>
+
+</html>

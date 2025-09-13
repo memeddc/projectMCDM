@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROJECT MCDM APP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+</head>
+<body>
+    <header class="bg-gray-200 fixed w-full flex items-center p-4 lg:px-10" aria-label="Global">
+        <div class="flex lg:flex-1">
+        <a href="menu.html" class="-m-1.5 p-1.5">
+          <span class="sr-only">HOME</span>
+          <img class="h-8 w-auto" src="logo-mcdm.png" alt="logo">
+        </a>
+        <h1 class="items-center pl-4 text-lg font-bold">Decision Making Application</h1>
+      </div>
+    </header>
+
+    <div class="bg-white min-h-screen w-screen pt-8 overflow-hidden flex items-center justify-center">
+        <div class="mx-auto max-w-4xl">
+          <div class="text-center">
+            <h1 class="text-4xl font-bold tracking-tight text-balance text-gray-900 sm:text-6xl">MCDM Application</h1>
+            <p class="m-8 text-md sm:text-lg text-yellow-600"><span class="font-semibold">Multi Criteria Decision Making (MCDM)</span> adalah sebuah metode pengambilan keputusan untuk menentukan alternatif terbaik dari sejumlah alternatif berdasarkan sejumlah kriteria tertentu. </p>
+            <div class="mt-8 mx-8 grid grid-cols-1 sm:grid-cols-2 gap-8 items-center justify-center gap-x-8">
+                
+                <!-- CARD SAW -->
+               <div class="w-full max-w-md bg-rose-200 justify-center text-center rounded-lg px-6 py-4 ring shadow-xl ring-gray-900/5">
+                    <h3 class="text-rose-600 mt-4 text-2xl font-bold tracking-tight">SAW</h3>
+                    <p class="text-rose-700 mt-4 mb-6 text-md">
+                        <span class="font-semibold">Simple Additive Weighting (SAW)</span> adalah metode penjumlahan terbobot dengan konsep dasar menghitung total dari hasil perkalian antara rating kinerja setiap alternatif dan bobot pada seluruh atribut.
+                    </p>
+                    <a href="saw.html" class="inline-block rounded-md bg-rose-600 px-3.5 py-2.5 mb-2 text-md w-36 font-semibold text-white shadow-xs hover:bg-rose-500 
+                        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Hitung SAW</a>
+                </div>
+
+                <!-- CARD TOPSIS -->
+                <div class="w-full max-w-md bg-blue-200 justify-center text-center rounded-lg px-6 py-4 ring shadow-xl ring-gray-900/5">
+                    <h3 class="text-blue-600 mt-4 text-2xl font-bold tracking-tight">TOPSIS</h3>
+                    <p class="text-blue-700 mt-4 mb-6 text-md">
+                        <span class="font-semibold">Technique Order Preference by Similarity To Ideal Solution (TOPSIS)</span> adalah metode pemilihan alternatif terbaik yaitu memiliki jarak terdekat dengan solusi ideal positif dan jarak terjauh dari solusi ideal negatif.
+                    </p>
+                    <a href="topsis.html" class="inline-block rounded-md bg-blue-600 px-3.5 py-2.5 mb-2 text-md w-36 font-semibold text-white shadow-xs hover:bg-blue-500 
+                        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Hitung TOPSIS</a>
+                </div>
+            </div>
+          </div>
+        </div>
+    </div>
+    
+
+
+</body>
+</html>
